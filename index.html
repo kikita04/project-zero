@@ -222,7 +222,7 @@ for(let i=0;i<48;i++){let x=rnd()*4.6-2.3,z=rnd()*96-48;let m=new T.Mesh(new T.C
 const fogCullForward=new T.Vector3(),fogCullOffset=new T.Vector3();const staticDraw=[];scene.updateMatrixWorld(true);for(const o of scene.children){if(!o.isMesh&&!o.isSprite)continue;if(o.isInstancedMesh){o.computeBoundingSphere();}else if(o.geometry){o.geometry.computeBoundingSphere();}const bs=o.isInstancedMesh?o.boundingSphere:o.geometry?.boundingSphere;if(bs){let b=bs.clone().applyMatrix4(o.matrixWorld);if(b.radius<100)staticDraw.push([o,b]);}else if(o.isSprite)staticDraw.push([o,new T.Sphere(o.position.clone(),4)]);}
 const rainN=450,rainPos=new Float32Array(rainN*6),rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xa0b0ca,transparent:true,opacity:.20,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);const rainDrops=Array.from({length:rainN},()=>[rnd()*28-14,rnd()*12,rnd()*28-14]);function updateRain(dt){const v=viewPose();for(let i=0;i<rainN;i++){let d=rainDrops[i];d[1]-=dt*10;d[0]+=dt*.7;if(d[1]<0){d[1]=12;d[0]=rnd()*28-14;d[2]=rnd()*28-14;}if(d[0]>14)d[0]=-14;let x=d[0]+v.x,z=d[2]+v.z,k=i*6;rainPos.set([x,d[1],z,x-.025,d[1]+.34,z],k);}rainGeo.attributes.position.needsUpdate=true;}
 
-// PZ 0.15.1: compact sculpted avatar. Local -Z is the face / weapon direction.
+// PZ 0.15.2: compact sculpted avatar tuned with lower eyes, fuller hair and a cleaner tactical neck warmer. Local -Z is the face / weapon direction.
 // Rounded geometry is inspired by the construction used in MAGNET MATES.
 const player=group(0,0,0),body=group(0,0,0,player),hair=0x28262c;
 const avatarCoat=0x777465,avatarPants=0x303039,avatarBag=0x38343a,avatarSkinColor=0xe8c5b2;
@@ -241,39 +241,44 @@ function avLock(rows,c,p){const v=[],ix=[],N=10;for(let i=0;i<rows.length;i++){c
 avOval(.43,.425,.405,avatarSkinColor,0,1.385,-.012,body);
 avOval(.14,.16,.13,avatarSkinColor,0,1.05,0,body);
 for(const s of [-1,1]){avOval(.062,.099,.063,avatarSkinColor,s*.412,1.34,.01,body);avOval(.029,.061,.025,0xc9998e,s*.448,1.34,-.013,body)}
-// Continuous scalp shell: short fringe line at front, longer at the nape.
+// Continuous scalp shell: slightly deeper forehead coverage and more hair volume overall.
 {
- const v=[],ix=[],N=36,R=15;for(let i=0;i<=R;i++)for(let j=0;j<=N;j++){let a=j/N*Math.PI*2,k=i/R,edge=1.28+.83*(1-Math.cos(a))/2,theta=.012+k*edge,rad=1+.018*Math.sin(a*7+k*3);v.push(.47*Math.sin(theta)*Math.sin(a)*rad,1.43+.455*Math.cos(theta),.01-.451*Math.sin(theta)*Math.cos(a)*rad)}for(let i=0;i<R;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,d=a+N+1,e=d+1;ix.push(a,b,d,b,e,d)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();avMesh(g,hair,0,0,0,body)
+ const v=[],ix=[],N=40,R=16;for(let i=0;i<=R;i++)for(let j=0;j<=N;j++){let a=j/N*Math.PI*2,k=i/R,front=(1-Math.cos(a))/2,edge=1.38+.98*front,theta=.02+k*edge,rad=1.02+.035*Math.sin(a*6+k*4)+.045*front;v.push(.49*Math.sin(theta)*Math.sin(a)*rad,1.44+.46*Math.cos(theta),.02-.475*Math.sin(theta)*Math.cos(a)*rad)}for(let i=0;i<R;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,d=a+N+1,e=d+1;ix.push(a,b,d,b,e,d)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();avMesh(g,hair,0,0,0,body)
 }
-// Sculpted, asymmetrical fringe. Tips sit between/alongside the eyes, not over them.
-avLock([[-.17,1.82,-.17,.08,.045],[-.23,1.74,-.31,.12,.06],[-.29,1.59,-.39,.10,.065],[-.34,1.45,-.31,.06,.035],[-.37,1.32,-.20,.003,.003]],0x302d35,body);
-avLock([[-.11,1.85,-.14,.075,.045],[-.12,1.75,-.32,.105,.062],[-.11,1.60,-.435,.095,.052],[-.16,1.49,-.432,.052,.03],[-.21,1.455,-.39,.003,.003]],0x35313a,body);
-avLock([[.03,1.87,-.12,.085,.045],[.065,1.76,-.33,.13,.065],[.045,1.59,-.46,.11,.056],[.015,1.48,-.448,.057,.034],[-.025,1.385,-.418,.003,.003]],0x2b2931,body);
-avLock([[.17,1.84,-.14,.075,.045],[.24,1.72,-.31,.12,.065],[.29,1.56,-.39,.09,.055],[.35,1.41,-.28,.06,.043],[.395,1.28,-.15,.003,.003]],0x302d34,body);
-for(const s of [-1,1])avLock([[s*.36,1.61,.005,.062,.11],[s*.433,1.43,-.035,.066,.108],[s*.41,1.26,-.055,.056,.075],[s*.32,1.14,-.15,.003,.003]],0x28262d,body);
-const pony=group(0,1.73,.34,body);avOval(.145,.105,.105,0x4c454b,0,0,.03,pony);
-avLock([[0,.015,.01,.11,.10],[0,.11,.14,.17,.12],[.015,.045,.31,.20,.135],[.03,-.15,.42,.20,.12],[.065,-.39,.44,.15,.088],[.09,-.59,.35,.065,.05],[.14,-.72,.27,.003,.003]],hair,pony);
-for(const s of [-1,1])avLock([[s*.055,.055,.09,.07,.07],[s*.13,.03,.25,.105,.09],[s*.18,-.20,.36,.11,.075],[s*.17,-.43,.38,.07,.05],[s*.24,-.59,.29,.003,.003]],s<0?0x343039:0x302d35,pony);
+// Fuller bangs and side locks so the eyes can sit lower while the hairstyle still frames the face.
+avLock([[-.22,1.88,-.11,.09,.045],[-.29,1.79,-.28,.13,.065],[-.34,1.63,-.43,.11,.07],[-.37,1.48,-.43,.07,.04],[-.39,1.33,-.30,.003,.003]],0x302d35,body);
+avLock([[-.12,1.92,-.08,.085,.05],[-.16,1.83,-.28,.125,.068],[-.20,1.67,-.47,.11,.065],[-.21,1.50,-.51,.07,.04],[-.19,1.33,-.43,.003,.003]],0x35313a,body);
+avLock([[0,1.94,-.06,.10,.05],[-.01,1.83,-.27,.14,.07],[-.015,1.66,-.49,.12,.07],[-.005,1.48,-.53,.075,.045],[.02,1.30,-.44,.003,.003]],0x2b2931,body);
+avLock([[.12,1.92,-.08,.085,.05],[.17,1.82,-.28,.125,.068],[.22,1.66,-.47,.11,.065],[.23,1.49,-.51,.07,.04],[.21,1.33,-.43,.003,.003]],0x2f2b33,body);
+avLock([[.22,1.88,-.11,.09,.045],[.30,1.79,-.28,.13,.065],[.35,1.62,-.43,.11,.07],[.38,1.47,-.43,.07,.04],[.40,1.33,-.30,.003,.003]],0x302d34,body);
+for(const s of [-1,1])avLock([[s*.39,1.68,.04,.072,.115],[s*.45,1.50,-.01,.078,.112],[s*.43,1.31,-.06,.067,.082],[s*.36,1.13,-.18,.003,.003]],0x28262d,body);
+// Small extra volume pieces behind the bangs so the top reads fuller from the front.
+for(const s of [-1,1])avLock([[s*.18,1.88,.02,.07,.10],[s*.23,1.73,.12,.10,.12],[s*.21,1.56,.17,.09,.11],[s*.14,1.36,.12,.003,.003]],s<0?0x312e36:0x2d2a31,body);
+const pony=group(0,1.74,.36,body);avOval(.155,.115,.112,0x4c454b,0,0,.035,pony);
+avLock([[0,.02,.02,.12,.11],[0,.12,.16,.18,.13],[.015,.06,.34,.21,.14],[.03,-.16,.46,.20,.125],[.06,-.41,.48,.15,.09],[.09,-.62,.38,.065,.05],[.14,-.76,.29,.003,.003]],hair,pony);
+for(const s of [-1,1])avLock([[s*.06,.07,.10,.075,.072],[s*.14,.04,.28,.11,.095],[s*.19,-.21,.40,.11,.078],[s*.18,-.46,.42,.07,.05],[s*.25,-.62,.31,.003,.003]],s<0?0x343039:0x302d35,pony);
 // Crossed clips are visible from the front without adding facial features.
-for(const angle of [-.34,.48]){let o=avRound(.125,.021,.024,.007,0xb5b5b8,-.254,1.66,-.385,body);o.rotation.z=angle}
-// Small, simple oval eyes; no sclera, pupil ring or heavy outlines.
+for(const angle of [-.34,.48]){let o=avRound(.125,.021,.024,.007,0xb5b5b8,-.258,1.67,-.395,body);o.rotation.z=angle}
+// Small, simple oval eyes placed around the middle of the head. White sclera is removed.
 {
  const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');
- for(const cx of [144,368]){
+ for(const cx of [148,364]){
   ctx.save();ctx.translate(cx,128);
-  const g=ctx.createLinearGradient(0,-46,0,46);g.addColorStop(0,'#292730');g.addColorStop(1,'#48444f');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,38,45,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#292730';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,0,37,44,0,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
-  ctx.fillStyle='#e8e5eb';ctx.beginPath();ctx.ellipse(-9,-15,5,5,0,0,Math.PI*2);ctx.fill();
+  const g=ctx.createLinearGradient(0,-24,0,24);g.addColorStop(0,'#23212a');g.addColorStop(.58,'#2f2c35');g.addColorStop(1,'#45414b');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,30,20,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ece8ef';ctx.beginPath();ctx.ellipse(-7,-6,3.2,3.2,0,0,Math.PI*2);ctx.fill();
   ctx.restore();
  }
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;const v=[],uv=[],ix=[],N=24,R=12;for(let i=0;i<=R;i++)for(let j=0;j<=N;j++){let x=-.33+.66*j/N,y=1.205+.305*i/R,z=-.012-.405*Math.sqrt(Math.max(.025,1-(x/.43)**2-((y-1.385)/.425)**2))-.010;v.push(x,y,z);uv.push(j/N,i/R)}for(let i=0;i<R;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,d=a+N+1,e=d+1;ix.push(a,d,b,b,d,e)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const face=new T.Mesh(g,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.12,roughness:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));face.name='pzAnimeEyes';body.add(face)
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;const v=[],uv=[],ix=[],N=24,R=12;for(let i=0;i<=R;i++)for(let j=0;j<=N;j++){let x=-.31+.62*j/N,y=1.13+.27*i/R,z=-.012-.405*Math.sqrt(Math.max(.025,1-(x/.43)**2-((y-1.385)/.425)**2))-.011;v.push(x,y,z);uv.push(j/N,i/R)}for(let i=0;i<R;i++)for(let j=0;j<N;j++){let a=i*(N+1)+j,b=a+1,d=a+N+1,e=d+1;ix.push(a,d,b,b,d,e)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const face=new T.Mesh(g,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.12,roughness:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));face.name='pzAnimeEyes';body.add(face)
 }
 // Rounded oversized jacket and high collar, straps, zip, cargo pockets and chunky boots.
 avLoft([[.36,0,0,.19,.135],[.41,0,0,.31,.22],[.51,0,0,.335,.235],[.69,0,0,.32,.22],[.85,0,0,.305,.205],[.95,0,0,.225,.16],[.99,0,0,.13,.12]],avatarCoat,body,'coat');
 avRound(.59,.09,.40,.035,0x5c594f,0,.415,0,body,'coat');
 avOval(.30,.17,.20,0x666458,0,.99,.15,body,'coat');avOval(.22,.10,.18,0x34333a,0,1.035,-.067,body);
-const avatarMask=avOval(.316,.155,.22,0x313039,0,1.205,-.237,body);avatarMask.name='pzSkinMask';avatarMask.visible=false;
+const avatarMask=group(0,0,0,body);avatarMask.name='pzSkinMask';avatarMask.visible=false;
+let neckWrap=avRound(.34,.14,.23,.06,0x31343b,0,1.10,-.01,avatarMask);neckWrap.rotation.x=-.06;
+let chinCover=avRound(.29,.14,.15,.05,0x2a2d34,0,1.20,-.12,avatarMask);chinCover.rotation.x=.18;
+let maskFold=avRound(.22,.06,.08,.025,0x41444c,0,1.15,-.19,avatarMask);maskFold.rotation.x=.28;
 avRound(.027,.44,.028,.008,0x37363b,0,.68,-.236,body);avRound(.04,.045,.025,.007,0xb5aea3,0,.855,-.256,body);
 for(const s of [-1,1]){let p=avRound(.18,.19,.085,.035,0x646153,s*.17,.62,-.22,body,'coat');p.rotation.z=s*-.07;avRound(.19,.045,.092,.012,0x8a8471,s*.17,.704,-.223,body,'coat');let strap=avRound(.063,.47,.04,.015,0x343239,s*.22,.75,-.196,body);strap.rotation.z=s*.13;avRound(.085,.065,.04,.012,0x8b8686,s*.21,.79,-.239,body);avRound(.05,.04,.045,.006,0x343239,s*.21,.79,-.266,body)}
 avRound(.31,.056,.036,.01,0x343239,0,.82,-.225,body);avRound(.085,.079,.036,.01,0x8b8686,0,.82,-.255,body);avRound(.057,.045,.04,.006,0x3e3b40,0,.82,-.28,body);
